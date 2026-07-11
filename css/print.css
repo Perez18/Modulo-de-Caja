@@ -1,0 +1,69 @@
+/* ============================================================
+   CajaSegura Pro — Estilos de Impresión
+   Solo se aplican al imprimir (media="print")
+   ============================================================ */
+
+@media print {
+  /* Ocultar elementos de la interfaz */
+  .sidebar,
+  .navbar,
+  .toast-container,
+  .modal-overlay,
+  .loader-overlay,
+  .recibo-toolbar,
+  .no-print,
+  .section-header,
+  .btn,
+  .kpi-grid,
+  .charts-grid,
+  .filters-bar,
+  .search-bar,
+  .table-pagination,
+  .reportes-tabs,
+  .config-panel { display: none !important; }
+
+  /* Mostrar solo la sección activa */
+  .content-section { display: none !important; }
+  #section-recibo.active { display: block !important; }
+  #section-reportes.active { display: block !important; }
+
+  /* Reset del layout */
+  body { background: white !important; color: black !important; }
+  .app-wrapper { display: block !important; }
+  .main-content { margin-left: 0 !important; }
+  .content-section { padding: 0 !important; }
+
+  /* Recibo en impresión */
+  .recibo-container { align-items: flex-start !important; }
+  .recibo-paper {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 1cm !important;
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    page-break-inside: avoid;
+  }
+
+  /* Asegurar que el recibo sea visible */
+  .recibo-paper,
+  .recibo-paper * { color: black !important; }
+
+  /* Reportes */
+  .reporte-header-print { display: block !important; margin-bottom: 1rem; }
+  #reporte-content { border: none !important; padding: 0 !important; }
+  #chart-reporte { page-break-inside: avoid; }
+
+  /* Fuente más pequeña para tablas */
+  .data-table { font-size: 10px !important; }
+  .data-table th, .data-table td { padding: 0.3rem 0.5rem !important; }
+
+  /* Colores de badges en blanco y negro */
+  .badge, .rec-forma-badge { border: 1px solid #999 !important; background: none !important; color: black !important; }
+
+  /* Configurar página */
+  @page {
+    size: A4;
+    margin: 1cm;
+  }
+}

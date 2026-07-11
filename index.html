@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CajaSegura Pro — Módulo de Caja</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+</head>
+<body>
+  <!-- LOADER -->
+  <div id="app-loader" class="loader-overlay">
+    <div class="loader-box">
+      <div class="loader-spinner"></div>
+      <p class="loader-text">Iniciando sistema...</p>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- MODAL GENÉRICO -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Confirmación</h3>
+        <button class="modal-close" id="modal-close-btn" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer">
+        <button class="btn btn-ghost" id="modal-cancel-btn">Cancelar</button>
+        <button class="btn btn-primary" id="modal-confirm-btn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BUSCAR CLIENTE (pagos) -->
+  <div id="modal-clientes-pago" class="modal-overlay hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Seleccionar Cliente</h3>
+        <button class="modal-close" id="modal-clientes-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="search-bar mb-1">
+          <input type="search" class="form-control" id="modal-clientes-search" placeholder="Buscar por nombre, cédula o póliza..." autocomplete="off"/>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="modal-clientes-table">
+            <thead>
+              <tr><th>Nombre</th><th>Cédula</th><th>Póliza</th><th>Ramo</th><th>Estado</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="modal-clientes-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIG ITEM -->
+  <div id="modal-config-item" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-config-title">Nuevo Item</h3>
+        <button class="modal-close" id="modal-config-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-config-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modal-config-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="modal-config-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP WRAPPER -->
+  <div id="app" class="app-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="9" fill="var(--primary)"/>
+            <path d="M9 26V14l9-6 9 6v12" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="14" y="18" width="8" height="8" rx="1.5" fill="white"/>
+            <circle cx="18" cy="12" r="2.5" fill="white"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">CajaSegura</span>
+          <span class="brand-sub">Pro v2.0</span>
+        </div>
+        <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Colapsar menú">&#8249;</button>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation" aria-label="Menú principal">
+        <div class="nav-group">
+          <span class="nav-group-label">Principal</span>
+          <a href="#" class="nav-item active" data-section="dashboard">
+            <span class="nav-icon">&#9632;</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a href="#" class="nav-item" data-section="apertura">
+            <span class="nav-icon">&#128275;</span>
+            <span class="nav-label">Apertura de Caja</span>
+          </a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">Operaciones</span>
+          <a href="#" class="nav-item" data-section="clientes">
+            <span class="nav-icon">&#128100;</span>
+            <span class="nav-label">Consulta Clientes</span>
+          </a>
+          <a href="#" class="nav-item" data-section="pagos">
+            <span class="nav-icon">&#128179;</span>
+            <span class="nav-label">Registro de Pago</span>
+          </a>
+          <a href="#" class="nav-item" data-section="recibo">
+            <span class="nav-icon">&#128203;</span>
+            <span class="nav-label">Imprimir Recibo</span>
+          </a>
+          <a href="#" class="nav-item" data-section="historial">
+            <span class="nav-icon">&#128337;</span>
+            <span class="nav-label">Historial</span>
+          </a>
+          <a href="#" class="nav-item" data-section="anulacion">
+            <span class="nav-icon">&#128683;</span>
+            <span class="nav-label">Anulación</span>
+          </a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">Cierre</span>
+          <a href="#" class="nav-item" data-section="arqueo">
+            <span class="nav-icon">&#9878;</span>
+            <span class="nav-label">Arqueo de Caja</span>
+          </a>
+          <a href="#" class="nav-item" data-section="cierre">
+            <span class="nav-icon">&#128274;</span>
+            <span class="nav-label">Cierre de Caja</span>
+          </a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">Administración</span>
+          <a href="#" class="nav-item" data-section="reportes">
+            <span class="nav-icon">&#128202;</span>
+            <span class="nav-label">Reportes</span>
+          </a>
+          <a href="#" class="nav-item" data-section="configuracion">
+            <span class="nav-icon">&#9881;</span>
+            <span class="nav-label">Configuración</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebar-user-info">
+          <div class="user-avatar" id="sidebar-avatar">--</div>
+          <div class="user-details">
+            <span class="user-name" id="sidebar-user-name">Sin sesión</span>
+            <span class="user-role" id="sidebar-branch-name">—</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-content" id="main-content">
+
+      <!-- NAVBAR -->
+      <header class="navbar" role="banner">
+        <div class="navbar-left">
+          <button class="btn-icon" id="mobile-sidebar-btn" aria-label="Abrir menú">&#9776;</button>
+          <div class="breadcrumb" id="breadcrumb"><span>Dashboard</span></div>
+        </div>
+        <div class="navbar-right">
+          <div class="navbar-status" id="caja-status-badge">
+            <span class="status-dot closed" id="status-dot"></span>
+            <span id="caja-status-text">Caja Cerrada</span>
+          </div>
+          <div class="navbar-clock" id="navbar-clock">--:--:--</div>
+          <button class="btn-icon" id="theme-toggle-btn" title="Cambiar tema">&#9790;</button>
+        </div>
+      </header>
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="content-section active" id="section-dashboard">
+        <div class="section-header">
+          <h2 class="section-title">Dashboard</h2>
+          <span class="section-subtitle" id="dashboard-date-label">—</span>
+        </div>
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-green">$</div>
+            <div class="kpi-content">
+              <span class="kpi-label">Total Cobrado</span>
+              <span class="kpi-value" id="kpi-total-cobrado">$0.00</span>
+              <span class="kpi-sub">Sesión actual</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-blue">&#128203;</div>
+            <div class="kpi-content">
+              <span class="kpi-label">Recibos Emitidos</span>
+              <span class="kpi-value" id="kpi-recibos">0</span>
+              <span class="kpi-sub">Transacciones</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-red">&#128683;</div>
+            <div class="kpi-content">
+              <span class="kpi-label">Pagos Anulados</span>
+              <span class="kpi-value" id="kpi-anulados">0</span>
+              <span class="kpi-sub" id="kpi-anulados-monto">$0.00</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-orange" id="kpi-caja-icon">&#128274;</div>
+            <div class="kpi-content">
+              <span class="kpi-label">Estado de Caja</span>
+              <span class="kpi-value" id="kpi-caja-estado">CERRADA</span>
+              <span class="kpi-sub" id="kpi-caja-cajero">—</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-purple">&#128100;</div>
+            <div class="kpi-content">
+              <span class="kpi-label">Clientes Atendidos</span>
+              <span class="kpi-value" id="kpi-clientes">0</span>
+              <span class="kpi-sub">Únicos hoy</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-teal">&#9878;</div>
+            <div class="kpi-content">
+              <span class="kpi-label">Saldo Disponible</span>
+              <span class="kpi-value" id="kpi-saldo">$0.00</span>
+              <span class="kpi-sub">Ini + Cobrado</span>
+            </div>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-header"><h3 class="chart-title">Cobros por Hora</h3></div>
+            <canvas id="chart-cobros-hora" width="480" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header"><h3 class="chart-title">Formas de Pago</h3></div>
+            <canvas id="chart-formas-pago" width="280" height="200"></canvas>
+          </div>
+          <div class="chart-card chart-wide">
+            <div class="chart-card-header"><h3 class="chart-title">Cobros por Ramo</h3></div>
+            <canvas id="chart-ramos" width="680" height="180"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Últimas Transacciones</h3>
+            <button class="btn btn-sm btn-outline" onclick="App.navigate('historial')">Ver todas</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="dashboard-recent-table">
+              <thead>
+                <tr>
+                  <th>Recibo #</th><th>Cliente</th><th>Póliza</th>
+                  <th>Concepto</th><th>Forma Pago</th><th>Total</th>
+                  <th>Estado</th><th>Hora</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-tbody">
+                <tr><td colspan="8" class="text-center text-muted">No hay transacciones hoy</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== APERTURA ===== -->
+      <section class="content-section" id="section-apertura">
+        <div class="section-header">
+          <h2 class="section-title">Apertura de Caja</h2>
+          <span class="section-subtitle">Inicialice la caja del día</span>
+        </div>
+        <div class="form-container">
+          <div class="apertura-status-banner" id="apertura-status-banner" style="display:none"></div>
+          <form id="form-apertura" class="form-card" novalidate>
+            <div class="form-card-header"><h3>Datos de Apertura</h3></div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="ap-cajero">Cajero <span class="req">*</span></label>
+                <select class="form-control" id="ap-cajero" required>
+                  <option value="">-- Seleccionar Cajero --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ap-sucursal">Sucursal <span class="req">*</span></label>
+                <select class="form-control" id="ap-sucursal" required>
+                  <option value="">-- Seleccionar Sucursal --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fecha</label>
+                <input type="date" class="form-control" id="ap-fecha" readonly />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Hora de Apertura</label>
+                <input type="text" class="form-control" id="ap-hora" readonly />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ap-saldo">Saldo Inicial (USD) <span class="req">*</span></label>
+                <div class="input-prefix">
+                  <span class="input-prefix-symbol">$</span>
+                  <input type="number" class="form-control" id="ap-saldo" min="0" step="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Observaciones</label>
+                <input type="text" class="form-control" id="ap-obs" placeholder="Opcional..." />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg" id="btn-abrir-caja">&#128275; Abrir Caja</button>
+            </div>
+          </form>
+          <div class="card mt-2">
+            <div class="card-header"><h3 class="card-title">Historial de Aperturas</h3></div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Fecha</th><th>Cajero</th><th>Sucursal</th><th>Saldo Inicial</th><th>Estado</th><th>Apertura</th><th>Cierre</th></tr>
+                </thead>
+                <tbody id="apertura-historial-tbody">
+                  <tr><td colspan="7" class="text-center text-muted">Sin historial</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CLIENTES ===== -->
+      <section class="content-section" id="section-clientes">
+        <div class="section-header">
+          <h2 class="section-title">Consulta de Clientes</h2>
+          <span class="section-subtitle">Busque y seleccione el cliente a atender</span>
+        </div>
+        <div class="search-bar">
+          <input type="search" class="form-control search-input" id="clientes-search" placeholder="Buscar por nombre, cédula, póliza o ramo..." autocomplete="off"/>
+          <select class="form-control" id="clientes-filter-ramo" style="max-width:180px">
+            <option value="">Todos los ramos</option>
+          </select>
+          <select class="form-control" id="clientes-filter-estado" style="max-width:160px">
+            <option value="">Todos los estados</option>
+            <option value="Activa">Activa</option>
+            <option value="Vencida">Vencida</option>
+            <option value="Suspendida">Suspendida</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table" id="clientes-table">
+              <thead>
+                <tr>
+                  <th class="sortable-col" data-sort="nombre">Nombre &#8693;</th>
+                  <th class="sortable-col" data-sort="cedula">Cédula &#8693;</th>
+                  <th class="sortable-col" data-sort="poliza">Póliza &#8693;</th>
+                  <th class="sortable-col" data-sort="ramo">Ramo &#8693;</th>
+                  <th class="sortable-col" data-sort="estado">Estado &#8693;</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="clientes-tbody">
+                <tr><td colspan="6" class="text-center text-muted">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination" id="clientes-pagination"></div>
+        </div>
+      </section>
+
+      <!-- ===== PAGOS ===== -->
+      <section class="content-section" id="section-pagos">
+        <div class="section-header">
+          <h2 class="section-title">Registro de Pago</h2>
+          <span class="section-subtitle">Registre un nuevo pago de póliza</span>
+        </div>
+        <div class="form-container">
+          <form id="form-pago" class="form-card" novalidate>
+            <div class="form-card-header">
+              <h3>Datos del Recibo</h3>
+              <div class="recibo-num-badge">Recibo #: <strong id="pago-num-recibo">---</strong></div>
+            </div>
+            <div class="form-section-title">Información del Cliente</div>
+            <div class="form-grid-3">
+              <div class="form-group form-group-wide">
+                <label class="form-label">Cliente <span class="req">*</span></label>
+                <div class="input-with-btn">
+                  <input type="text" class="form-control" id="pago-cliente" placeholder="Seleccionar cliente..." readonly />
+                  <button type="button" class="btn btn-outline" id="btn-buscar-cliente">Buscar</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cédula</label>
+                <input type="text" class="form-control" id="pago-cedula" readonly />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Póliza <span class="req">*</span></label>
+                <select class="form-control" id="pago-poliza" required>
+                  <option value="">-- Seleccione póliza --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ramo</label>
+                <input type="text" class="form-control" id="pago-ramo" readonly />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Concepto <span class="req">*</span></label>
+                <select class="form-control" id="pago-concepto" required>
+                  <option value="">-- Seleccione concepto --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Período</label>
+                <input type="text" class="form-control" id="pago-periodo" placeholder="Ej: 01/2025" />
+              </div>
+            </div>
+            <div class="form-section-title">Desglose de Montos</div>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label class="form-label">Prima <span class="req">*</span></label>
+                <div class="input-prefix">
+                  <span class="input-prefix-symbol">$</span>
+                  <input type="number" class="form-control calc-input" id="pago-prima" min="0" step="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Recargos</label>
+                <div class="input-prefix">
+                  <span class="input-prefix-symbol">$</span>
+                  <input type="number" class="form-control calc-input" id="pago-recargos" min="0" step="0.01" placeholder="0.00" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Descuento</label>
+                <div class="input-prefix">
+                  <span class="input-prefix-symbol">$</span>
+                  <input type="number" class="form-control calc-input" id="pago-descuento" min="0" step="0.01" placeholder="0.00" />
+                </div>
+              </div>
+            </div>
+            <div class="calc-summary" id="calc-summary">
+              <div class="calc-row"><span>Subtotal:</span><strong id="calc-subtotal">$0.00</strong></div>
+              <div class="calc-row"><span>ITBMS (7%):</span><strong id="calc-itbms">$0.00</strong></div>
+              <div class="calc-row calc-total"><span>TOTAL A PAGAR:</span><strong id="calc-total">$0.00</strong></div>
+            </div>
+            <div class="form-section-title">Forma de Pago</div>
+            <div class="forma-pago-grid" id="forma-pago-options">
+              <label class="forma-pago-option">
+                <input type="radio" name="forma-pago" value="Efectivo" checked />
+                <span class="forma-pago-btn">&#128176; Efectivo</span>
+              </label>
+              <label class="forma-pago-option">
+                <input type="radio" name="forma-pago" value="Tarjeta" />
+                <span class="forma-pago-btn">&#128179; Tarjeta</span>
+              </label>
+              <label class="forma-pago-option">
+                <input type="radio" name="forma-pago" value="ACH" />
+                <span class="forma-pago-btn">&#127968; ACH</span>
+              </label>
+              <label class="forma-pago-option">
+                <input type="radio" name="forma-pago" value="Cheque" />
+                <span class="forma-pago-btn">&#128196; Cheque</span>
+              </label>
+              <label class="forma-pago-option">
+                <input type="radio" name="forma-pago" value="Transferencia" />
+                <span class="forma-pago-btn">&#8644; Transferencia</span>
+              </label>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Referencia / N° Cheque / Autorización</label>
+                <input type="text" class="form-control" id="pago-referencia" placeholder="Número de referencia..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Observaciones</label>
+                <input type="text" class="form-control" id="pago-observaciones" placeholder="Observaciones adicionales..." />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" id="btn-limpiar-pago">Limpiar</button>
+              <button type="submit" class="btn btn-primary btn-lg" id="btn-registrar-pago">&#128179; Registrar Pago</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== RECIBO ===== -->
+      <section class="content-section" id="section-recibo">
+        <div class="section-header">
+          <h2 class="section-title">Imprimir Recibo</h2>
+          <span class="section-subtitle">Visualice e imprima el recibo de pago</span>
+        </div>
+        <div class="recibo-container">
+          <div class="recibo-toolbar no-print">
+            <select class="form-control" id="recibo-selector" style="max-width:280px">
+              <option value="">-- Seleccionar Recibo --</option>
+            </select>
+            <button class="btn btn-primary" id="btn-imprimir-recibo">&#128438; Imprimir</button>
+          </div>
+          <div class="recibo-paper" id="recibo-paper">
+            <div class="recibo-header">
+              <div class="recibo-logo">
+                <svg width="60" height="60" viewBox="0 0 60 60">
+                  <rect width="60" height="60" rx="12" fill="#1a56db"/>
+                  <path d="M15 42V22l15-9 15 9v20" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+                  <rect x="24" y="30" width="12" height="12" rx="2" fill="white"/>
+                  <circle cx="30" cy="20" r="4" fill="white"/>
+                </svg>
+              </div>
+              <div class="recibo-empresa">
+                <h1 class="empresa-nombre">SEGUROS NACIONAL S.A.</h1>
+                <p class="empresa-datos">RUC: 155-250-1234567 &bull; Tel: (507) 300-0000</p>
+                <p class="empresa-datos">Av. Principal, Ciudad de Panamá, República de Panamá</p>
+              </div>
+              <div class="recibo-numero-box">
+                <span class="recibo-label">RECIBO</span>
+                <span class="recibo-num" id="rec-numero">000000</span>
+              </div>
+            </div>
+            <div class="recibo-divider"></div>
+            <div class="recibo-info-grid">
+              <div class="rec-info-group"><label>Fecha:</label><span id="rec-fecha">—</span></div>
+              <div class="rec-info-group"><label>Hora:</label><span id="rec-hora">—</span></div>
+              <div class="rec-info-group"><label>Cajero:</label><span id="rec-cajero">—</span></div>
+              <div class="rec-info-group"><label>Sucursal:</label><span id="rec-sucursal">—</span></div>
+            </div>
+            <div class="recibo-divider"></div>
+            <div class="recibo-cliente-section">
+              <h3 class="rec-section-title">Datos del Asegurado</h3>
+              <div class="recibo-info-grid">
+                <div class="rec-info-group"><label>Cliente:</label><span id="rec-cliente">—</span></div>
+                <div class="rec-info-group"><label>Cédula:</label><span id="rec-cedula">—</span></div>
+                <div class="rec-info-group"><label>Póliza:</label><span id="rec-poliza">—</span></div>
+                <div class="rec-info-group"><label>Ramo:</label><span id="rec-ramo">—</span></div>
+              </div>
+            </div>
+            <div class="recibo-divider"></div>
+            <div class="recibo-detalle">
+              <h3 class="rec-section-title">Detalle del Pago</h3>
+              <table class="recibo-table">
+                <thead>
+                  <tr><th>Concepto</th><th>Período</th><th class="text-right">Monto</th></tr>
+                </thead>
+                <tbody id="rec-detalle-tbody"></tbody>
+                <tfoot>
+                  <tr><td colspan="2">Prima:</td><td class="text-right" id="rec-prima">$0.00</td></tr>
+                  <tr><td colspan="2">Recargos:</td><td class="text-right" id="rec-recargos">$0.00</td></tr>
+                  <tr><td colspan="2">Descuento:</td><td class="text-right" id="rec-descuento">-$0.00</td></tr>
+                  <tr><td colspan="2">ITBMS (7%):</td><td class="text-right" id="rec-itbms">$0.00</td></tr>
+                  <tr class="total-row">
+                    <td colspan="2"><strong>TOTAL PAGADO:</strong></td>
+                    <td class="text-right"><strong id="rec-total">$0.00</strong></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="recibo-pago-forma">
+              <div class="rec-forma-badge" id="rec-forma-badge">Efectivo</div>
+              <div class="rec-referencia" id="rec-referencia-wrap" style="display:none">
+                Ref: <span id="rec-referencia">—</span>
+              </div>
+            </div>
+            <div class="recibo-codigos">
+              <div class="recibo-qr-section">
+                <canvas id="qr-canvas" width="80" height="80"></canvas>
+                <span class="qr-label">Verificar en línea</span>
+              </div>
+              <div class="recibo-barcode-section">
+                <canvas id="barcode-canvas" width="220" height="50"></canvas>
+                <span class="barcode-num" id="rec-barcode-num">—</span>
+              </div>
+            </div>
+            <div class="recibo-footer">
+              <p>Este recibo es comprobante válido de pago. Consérvelo.</p>
+              <p>Para consultas: (507) 300-0000 | www.segurosnacional.com.pa</p>
+              <div class="recibo-estado-badge" id="rec-estado-badge">PAGADO</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HISTORIAL ===== -->
+      <section class="content-section" id="section-historial">
+        <div class="section-header">
+          <h2 class="section-title">Historial de Pagos</h2>
+        </div>
+        <div class="card filters-bar">
+          <input type="search" class="form-control" id="hist-search" placeholder="Buscar recibo, cliente, póliza..." />
+          <div class="filter-group">
+            <label class="form-label">Desde:</label>
+            <input type="date" class="form-control" id="hist-fecha-desde" />
+          </div>
+          <div class="filter-group">
+            <label class="form-label">Hasta:</label>
+            <input type="date" class="form-control" id="hist-fecha-hasta" />
+          </div>
+          <select class="form-control" id="hist-filter-estado">
+            <option value="">Todos los estados</option>
+            <option value="Pagado">Pagado</option>
+            <option value="Anulado">Anulado</option>
+          </select>
+          <select class="form-control" id="hist-filter-forma">
+            <option value="">Todas las formas de pago</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="ACH">ACH</option>
+            <option value="Cheque">Cheque</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+          <button class="btn btn-primary" id="hist-buscar-btn">Filtrar</button>
+          <button class="btn btn-ghost" id="hist-limpiar-btn">Limpiar</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span id="hist-count-label">0 registros</span>
+            <button class="btn btn-sm btn-outline" id="hist-export-btn">&#128190; Exportar CSV</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="historial-table">
+              <thead>
+                <tr>
+                  <th class="sortable-col" data-sort="recibo">Recibo #</th>
+                  <th class="sortable-col" data-sort="fecha">Fecha</th>
+                  <th class="sortable-col" data-sort="cliente">Cliente</th>
+                  <th>Póliza</th><th>Concepto</th><th>Forma Pago</th>
+                  <th class="sortable-col" data-sort="total">Total</th>
+                  <th>Estado</th><th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="historial-tbody">
+                <tr><td colspan="9" class="text-center text-muted">Cargando historial...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination" id="historial-pagination"></div>
+        </div>
+      </section>
+
+      <!-- ===== ANULACIÓN ===== -->
+      <section class="content-section" id="section-anulacion">
+        <div class="section-header">
+          <h2 class="section-title">Anulación de Recibo</h2>
+          <span class="section-subtitle">Anule un recibo justificando el motivo</span>
+        </div>
+        <div class="form-container">
+          <div class="form-card">
+            <div class="form-card-header"><h3>Buscar Recibo</h3></div>
+            <div class="search-bar">
+              <input type="search" class="form-control" id="anulacion-search" placeholder="Número de recibo o nombre del cliente..." />
+              <button class="btn btn-primary" id="btn-buscar-anulacion">Buscar</button>
+            </div>
+            <div class="table-responsive mt-1">
+              <table class="data-table" id="anulacion-table">
+                <thead>
+                  <tr><th>Recibo #</th><th>Fecha</th><th>Cliente</th><th>Póliza</th><th>Total</th><th>Estado</th><th>Acción</th></tr>
+                </thead>
+                <tbody id="anulacion-tbody">
+                  <tr><td colspan="7" class="text-center text-muted">Busque un recibo para anular</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="form-card" id="form-anulacion-wrap" style="display:none">
+            <div class="form-card-header">
+              <h3>Anulación — Recibo #<span id="anulacion-num-recibo">—</span></h3>
+            </div>
+            <div class="recibo-info-grid">
+              <div class="rec-info-group"><label>Cliente:</label><span id="an-cliente">—</span></div>
+              <div class="rec-info-group"><label>Póliza:</label><span id="an-poliza">—</span></div>
+              <div class="rec-info-group"><label>Total:</label><span id="an-total">—</span></div>
+              <div class="rec-info-group"><label>Fecha Pago:</label><span id="an-fecha">—</span></div>
+            </div>
+            <div class="form-group mt-1">
+              <label class="form-label">Motivo <span class="req">*</span></label>
+              <select class="form-control" id="an-motivo-sel">
+                <option value="">-- Seleccione motivo --</option>
+                <option value="Error en monto">Error en monto</option>
+                <option value="Póliza incorrecta">Póliza incorrecta</option>
+                <option value="Cliente solicitó anulación">Cliente solicitó anulación</option>
+                <option value="Duplicado">Duplicado</option>
+                <option value="Error de cajero">Error de cajero</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Detalle adicional</label>
+              <textarea class="form-control" id="an-motivo-detalle" rows="2" placeholder="Describa el motivo..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Usuario autorizante <span class="req">*</span></label>
+              <select class="form-control" id="an-usuario">
+                <option value="">-- Seleccionar --</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" id="btn-cancelar-anulacion">Cancelar</button>
+              <button type="button" class="btn btn-danger btn-lg" id="btn-confirmar-anulacion">&#128683; Anular Recibo</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Registro de Anulaciones</h3></div>
+            <div class="table-responsive">
+              <table class="data-table" id="anulacion-log-table">
+                <thead>
+                  <tr><th>Recibo #</th><th>Cliente</th><th>Total</th><th>Motivo</th><th>Usuario</th><th>Fecha Anulación</th></tr>
+                </thead>
+                <tbody id="anulacion-log-tbody">
+                  <tr><td colspan="6" class="text-center text-muted">Sin anulaciones</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ARQUEO ===== -->
+      <section class="content-section" id="section-arqueo">
+        <div class="section-header">
+          <h2 class="section-title">Arqueo de Caja</h2>
+          <span class="section-subtitle">Cuadre los valores en caja</span>
+        </div>
+        <div class="arqueo-grid">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Resumen Contable</h3></div>
+            <div class="arqueo-summary">
+              <div class="arqueo-row"><span>Saldo Inicial:</span><strong id="arq-saldo-inicial">$0.00</strong></div>
+              <div class="arqueo-row"><span>Total Cobrado:</span><strong class="text-success" id="arq-total-cobrado">$0.00</strong></div>
+              <div class="arqueo-row"><span>Total Anulado:</span><strong class="text-danger" id="arq-total-anulado">$0.00</strong></div>
+              <div class="arqueo-row arqueo-total"><span>Saldo Esperado:</span><strong id="arq-saldo-esperado">$0.00</strong></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Por Forma de Pago</h3></div>
+            <div class="arqueo-summary">
+              <div class="arqueo-row"><span>&#128176; Efectivo:</span><strong id="arq-efectivo">$0.00</strong></div>
+              <div class="arqueo-row"><span>&#128179; Tarjetas:</span><strong id="arq-tarjetas">$0.00</strong></div>
+              <div class="arqueo-row"><span>&#127968; ACH:</span><strong id="arq-ach">$0.00</strong></div>
+              <div class="arqueo-row"><span>&#128196; Cheques:</span><strong id="arq-cheques">$0.00</strong></div>
+              <div class="arqueo-row"><span>&#8644; Transferencias:</span><strong id="arq-transferencias">$0.00</strong></div>
+              <div class="arqueo-row arqueo-total"><span>Total Formas:</span><strong id="arq-total-formas">$0.00</strong></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Conteo de Efectivo</h3></div>
+            <div class="arqueo-conteo">
+              <div class="billete-grid" id="billete-grid"></div>
+              <div class="arqueo-summary mt-1">
+                <div class="arqueo-row"><span>Efectivo Contado:</span><strong id="arq-efectivo-contado">$0.00</strong></div>
+                <div class="arqueo-row"><span>Diferencia:</span><strong id="arq-diferencia" class="diferencia-neutral">$0.00</strong></div>
+              </div>
+              <button class="btn btn-primary mt-1" id="btn-calcular-arqueo">Calcular</button>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-1">
+          <div class="card-header"><h3 class="card-title">Distribución del Cobro</h3></div>
+          <canvas id="chart-arqueo" width="600" height="200"></canvas>
+        </div>
+      </section>
+
+      <!-- ===== CIERRE ===== -->
+      <section class="content-section" id="section-cierre">
+        <div class="section-header">
+          <h2 class="section-title">Cierre de Caja</h2>
+        </div>
+        <div class="form-container">
+          <div class="alert alert-warning" id="cierre-aviso" style="display:none">&#9888; La caja ya está cerrada.</div>
+          <div class="card" id="cierre-resumen-card">
+            <div class="card-header"><h3 class="card-title">Resumen para Cierre</h3></div>
+            <div class="cierre-resumen-grid">
+              <div class="cierre-resumen-item"><span class="cr-label">Cajero</span><span class="cr-value" id="cierre-cajero">—</span></div>
+              <div class="cierre-resumen-item"><span class="cr-label">Sucursal</span><span class="cr-value" id="cierre-sucursal">—</span></div>
+              <div class="cierre-resumen-item"><span class="cr-label">Apertura</span><span class="cr-value" id="cierre-apertura">—</span></div>
+              <div class="cierre-resumen-item"><span class="cr-label">Saldo Inicial</span><span class="cr-value" id="cierre-saldo-ini">$0.00</span></div>
+              <div class="cierre-resumen-item highlight"><span class="cr-label">Total Cobrado</span><span class="cr-value text-success" id="cierre-total-cobrado">$0.00</span></div>
+              <div class="cierre-resumen-item"><span class="cr-label">Transacciones</span><span class="cr-value" id="cierre-transacciones">0</span></div>
+              <div class="cierre-resumen-item"><span class="cr-label">Anulaciones</span><span class="cr-value text-danger" id="cierre-anulaciones">0</span></div>
+              <div class="cierre-resumen-item highlight"><span class="cr-label">Saldo Final</span><span class="cr-value text-primary" id="cierre-saldo-final">$0.00</span></div>
+            </div>
+            <div class="form-group mt-1">
+              <label class="form-label">Observaciones de cierre</label>
+              <textarea class="form-control" id="cierre-observaciones" rows="2" placeholder="Observaciones..."></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-danger btn-lg" id="btn-cerrar-caja">&#128274; Cerrar Caja</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Historial de Cierres</h3></div>
+            <div class="table-responsive">
+              <table class="data-table" id="cierre-historial-table">
+                <thead>
+                  <tr><th>Fecha</th><th>Cajero</th><th>Sucursal</th><th>Total Cobrado</th><th>Transacciones</th><th>Saldo Final</th><th>Hora Cierre</th></tr>
+                </thead>
+                <tbody id="cierre-historial-tbody">
+                  <tr><td colspan="7" class="text-center text-muted">Sin historial</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== REPORTES ===== -->
+      <section class="content-section" id="section-reportes">
+        <div class="section-header">
+          <h2 class="section-title">Reportes</h2>
+        </div>
+        <div class="reportes-tabs">
+          <button class="tab-btn active" data-tab="diario">Diario</button>
+          <button class="tab-btn" data-tab="mensual">Mensual</button>
+          <button class="tab-btn" data-tab="cajero">Por Cajero</button>
+          <button class="tab-btn" data-tab="cliente">Por Cliente</button>
+          <button class="tab-btn" data-tab="forma-pago">Por Forma de Pago</button>
+        </div>
+        <div class="card filters-bar">
+          <div class="filter-group" id="rf-fecha-group">
+            <label class="form-label">Fecha:</label>
+            <input type="date" class="form-control" id="rf-fecha" />
+          </div>
+          <div class="filter-group" id="rf-mes-group" style="display:none">
+            <label class="form-label">Mes:</label>
+            <input type="month" class="form-control" id="rf-mes" />
+          </div>
+          <div class="filter-group" id="rf-cajero-group" style="display:none">
+            <label class="form-label">Cajero:</label>
+            <select class="form-control" id="rf-cajero"><option value="">Todos</option></select>
+          </div>
+          <div class="filter-group" id="rf-cliente-group" style="display:none">
+            <label class="form-label">Cliente:</label>
+            <input type="text" class="form-control" id="rf-cliente-search" placeholder="Buscar cliente..." />
+          </div>
+          <button class="btn btn-primary" id="btn-generar-reporte">&#128202; Generar</button>
+          <button class="btn btn-outline" id="btn-imprimir-reporte">&#128438; Imprimir PDF</button>
+        </div>
+        <div class="card" id="reporte-content">
+          <div class="reporte-header-print" id="reporte-header-print" style="display:none">
+            <h2 id="reporte-titulo-print">—</h2>
+            <p id="reporte-periodo-print">—</p>
+          </div>
+          <div class="kpi-grid kpi-grid-sm" id="reporte-kpis"></div>
+          <canvas id="chart-reporte" width="700" height="220" style="display:none;margin:1rem auto;display:block"></canvas>
+          <div class="table-responsive">
+            <table class="data-table" id="reporte-table">
+              <thead id="reporte-thead"><tr><th>—</th></tr></thead>
+              <tbody id="reporte-tbody">
+                <tr><td class="text-center text-muted">Seleccione parámetros y genere el reporte</td></tr>
+              </tbody>
+              <tfoot id="reporte-tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CONFIGURACIÓN ===== -->
+      <section class="content-section" id="section-configuracion">
+        <div class="section-header">
+          <h2 class="section-title">Configuración del Sistema</h2>
+        </div>
+        <div class="reportes-tabs">
+          <button class="tab-btn active" data-config-tab="sucursales">Sucursales</button>
+          <button class="tab-btn" data-config-tab="cajeros">Cajeros</button>
+          <button class="tab-btn" data-config-tab="conceptos">Conceptos</button>
+          <button class="tab-btn" data-config-tab="formas-pago">Formas de Pago</button>
+          <button class="tab-btn" data-config-tab="usuarios">Usuarios</button>
+          <button class="tab-btn" data-config-tab="sistema">Sistema</button>
+        </div>
+        <div class="config-panel active" id="config-sucursales">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sucursales</h3>
+              <button class="btn btn-primary btn-sm" id="btn-nueva-sucursal">+ Nueva</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="config-sucursales-table">
+                <thead><tr><th>Código</th><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="config-sucursales-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="config-panel" id="config-cajeros">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Cajeros</h3>
+              <button class="btn btn-primary btn-sm" id="btn-nuevo-cajero">+ Nuevo</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="config-cajeros-table">
+                <thead><tr><th>Código</th><th>Nombre</th><th>Cédula</th><th>Email</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="config-cajeros-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="config-panel" id="config-conceptos">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Conceptos de Pago</h3>
+              <button class="btn btn-primary btn-sm" id="btn-nuevo-concepto">+ Nuevo</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="config-conceptos-table">
+                <thead><tr><th>Código</th><th>Nombre</th><th>Aplica ITBMS</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="config-conceptos-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="config-panel" id="config-formas-pago">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Formas de Pago</h3></div>
+            <div class="table-responsive">
+              <table class="data-table" id="config-formas-table">
+                <thead><tr><th>Nombre</th><th>Requiere Referencia</th><th>Estado</th></tr></thead>
+                <tbody id="config-formas-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="config-panel" id="config-usuarios">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Usuarios del Sistema</h3>
+              <button class="btn btn-primary btn-sm" id="btn-nuevo-usuario">+ Nuevo</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="config-usuarios-table">
+                <thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th>Email</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="config-usuarios-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="config-panel" id="config-sistema">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Configuración General</h3></div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Nombre de la Empresa</label>
+                <input type="text" class="form-control" id="cfg-empresa" value="SEGUROS NACIONAL S.A." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">RUC</label>
+                <input type="text" class="form-control" id="cfg-ruc" value="155-250-1234567" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Teléfono</label>
+                <input type="text" class="form-control" id="cfg-telefono" value="(507) 300-0000" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">ITBMS (%)</label>
+                <input type="number" class="form-control" id="cfg-itbms" value="7" min="0" max="100" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Prefijo de Recibos</label>
+                <input type="text" class="form-control" id="cfg-prefijo" value="REC-" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Moneda</label>
+                <select class="form-control" id="cfg-moneda">
+                  <option value="USD">USD (Dólar)</option>
+                  <option value="PAB">PAB (Balboa)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="btn-guardar-config">Guardar</button>
+              <button class="btn btn-danger btn-outline" id="btn-reset-datos">&#9888; Reset Demo</button>
+            </div>
+          </div>
+          <div class="card mt-1">
+            <div class="card-header"><h3 class="card-title">Almacenamiento Local</h3></div>
+            <div class="storage-info" id="storage-info">
+              <div class="storage-bar-wrap"><div class="storage-bar" id="storage-bar" style="width:0%"></div></div>
+              <span id="storage-text">Calculando...</span>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-danger btn-outline" id="btn-limpiar-storage">Limpiar LocalStorage</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- end main-content -->
+  </div><!-- end app-wrapper -->
+
+  <!-- Scripts en orden de dependencia -->
+  <script src="js/storage.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/apertura.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/clientes.js"></script>
+  <script src="js/pagos.js"></script>
+  <script src="js/recibo.js"></script>
+  <script src="js/historial.js"></script>
+  <script src="js/anulacion.js"></script>
+  <script src="js/arqueo.js"></script>
+  <script src="js/cierre.js"></script>
+  <script src="js/reportes.js"></script>
+  <script src="js/configuracion.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
